@@ -36,24 +36,26 @@ ClrmdStaticFieldDemo/
 
 ## Reproduction Steps
 
-### Step 1: Build the Projects
+### Step 1: Build the Projects (on Windows)
 
-```bash
+```powershell
 # Build TargetApp for both .NET 8 and .NET 10
 cd TargetApp
 dotnet build -f net8.0
 dotnet build -f net10.0
 
-# Build Analyzer (on Windows)
-cd Analyzer
+# Build Analyzer
+cd ..\Analyzer
 dotnet build
 ```
 
-### Step 2: Generate Dump Files on Linux
+### Step 2: Upload TargetApp to Linux and Generate Dump Files
+
+Upload `TargetApp/bin/Debug/net8.0/` and `TargetApp/bin/Debug/net10.0/` directories to Linux, then:
 
 ```bash
 # Run .NET 8 version
-cd TargetApp/bin/Debug/net8.0
+cd net8.0
 dotnet TargetApp.dll &
 PID_NET8=$!
 
