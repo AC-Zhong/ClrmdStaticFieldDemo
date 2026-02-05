@@ -97,6 +97,11 @@ public static class Program
 
                     if (field.Type.IsValueType)
                     {
+                        // 方法1: 使用 GetAddress 获取静态字段地址
+                        var fieldAddress = field.GetAddress(domain);
+                        Console.WriteLine($"  GetAddress(): 0x{fieldAddress:X}");
+                        
+                        // 方法2: 使用 ReadStruct 获取结构化值
                         var structValue = field.ReadStruct(domain);
                         Console.WriteLine($"  ReadStruct() Address: 0x{structValue.Address:X}");
                         Console.WriteLine($"  ReadStruct() Type: {structValue.Type?.Name ?? "<null>"}");
@@ -105,28 +110,33 @@ public static class Program
                         {
                             Console.WriteLine($"  ERROR: ReadStruct().Type is null! This is the bug.");
                         }
-                        else
+                        
+                        // 使用 GetAddress 返回的地址读取原始值
+                        var reader = runtime.DataTarget.DataReader;
+                        if (fieldAddress != 0)
                         {
-                            // Try to read primitive values using DataReader
-                            var reader = runtime.DataTarget.DataReader;
-                            switch (structValue.Type.ElementType)
+                            switch (field.Type.ElementType)
                             {
                                 case ClrElementType.Int32:
-                                    Console.WriteLine($"  Value: {reader.Read<int>(structValue.Address)}");
+                                    Console.WriteLine($"  Value (via GetAddress): {reader.Read<int>(fieldAddress)}");
                                     break;
                                 case ClrElementType.Int64:
-                                    Console.WriteLine($"  Value: {reader.Read<long>(structValue.Address)}");
+                                    Console.WriteLine($"  Value (via GetAddress): {reader.Read<long>(fieldAddress)}");
                                     break;
                                 case ClrElementType.Double:
-                                    Console.WriteLine($"  Value: {reader.Read<double>(structValue.Address)}");
+                                    Console.WriteLine($"  Value (via GetAddress): {reader.Read<double>(fieldAddress)}");
                                     break;
                                 case ClrElementType.Boolean:
-                                    Console.WriteLine($"  Value: {reader.Read<bool>(structValue.Address)}");
+                                    Console.WriteLine($"  Value (via GetAddress): {reader.Read<bool>(fieldAddress)}");
                                     break;
                                 default:
                                     Console.WriteLine($"  Value: (complex struct)");
                                     break;
                             }
+                        }
+                        else
+                        {
+                            Console.WriteLine($"  ERROR: GetAddress() returned 0!");
                         }
                     }
                     else
